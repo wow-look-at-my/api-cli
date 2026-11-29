@@ -143,6 +143,38 @@ func TestRunRequest_POSTBody(t *testing.T) {
 	assert.Contains(t, out.text, `{"ok":true}`) // no <response>, so the raw body is returned
 }
 
+func TestRunRequest_MethodIsATemplate(t *testing.T) {
+	var gotMethod string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod = r.Method
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer srv.Close()
+	swapHTTPClient(t, srv)
+
+	req := &Request{Method: `{{ if .flag.remove }}DELETE{{ else }}PATCH{{ end }}`, URL: srv.URL + "/things/1"}
+	_, code := runRequest(req, map[string]any{"flag": map[string]any{"remove": true}}, io.Discard)
+	require.Equal(t, 0, code)
+	assert.Equal(t, "DELETE", gotMethod)
+
+	_, code = runRequest(req, map[string]any{"flag": map[string]any{"remove": false}}, io.Discard)
+	require.Equal(t, 0, code)
+	assert.Equal(t, "PATCH", gotMethod)
+
+	// A template that renders nothing gets the default.
+	_, code = runRequest(&Request{Method: `{{ .flag.verb }}`, URL: srv.URL}, map[string]any{"flag": map[string]any{"verb": ""}}, io.Discard)
+	require.Equal(t, 0, code)
+	assert.Equal(t, "GET", gotMethod)
+}
+
+func TestRunRequest_BadMethodTemplate(t *testing.T) {
+	var errBuf bytes.Buffer
+	out, code := runRequest(&Request{Method: "{{ .broken", URL: "http://127.0.0.1:1/"}, map[string]any{}, &errBuf)
+	assert.Equal(t, 1, code)
+	assert.Empty(t, out.text)
+	assert.Contains(t, errBuf.String(), "method")
+}
+
 func TestRunRequest_HTTPErrorStatus(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)

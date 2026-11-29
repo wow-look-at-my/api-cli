@@ -181,7 +181,11 @@ func bodyExcerpt(raw []byte) string {
 
 // prepareRequest renders every part of a request against the data context.
 func prepareRequest(req *Request, data map[string]any) (*preparedRequest, error) {
-	p := &preparedRequest{Method: strings.TrimSpace(req.Method), AllowStatus: req.AllowStatus}
+	method, err := renderString(req.Method, data)
+	if err != nil {
+		return nil, fmt.Errorf("render method: %w", err)
+	}
+	p := &preparedRequest{Method: strings.TrimSpace(method), AllowStatus: req.AllowStatus}
 	if p.Method == "" {
 		p.Method = "GET"
 	}
