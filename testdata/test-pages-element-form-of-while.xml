@@ -1,4 +1,0 @@
-<config name="t"><command name="all">
-		<steps><step name="pages">
-			<while>{{ .more }}</while>
-			<run><request><url>
