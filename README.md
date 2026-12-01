@@ -466,7 +466,10 @@ An attribute value is always raw, a template or a context path. A Go template ne
 | `--verbose`       |       | false   | Show executed commands/requests, exit codes, conditions on stderr. |
 | `--debug`         |       | false   | Full execution detail (implies `--verbose`). The data context shows `.env` names only, and hides an arg, flag or var whose name looks secret. |
 | `--print-request` |       | false   | Print the first request the run reaches and send nothing: the method and URL, the headers, then the body. A header value prints as it renders, a token included. The run stops there with exit 0, because a later request reads the answer to this one. |
+<<<<<<< HEAD
 | `--no-cache`      |       | false   | Send every request, and skip the body a `<request cache=>` stored. The fresh answer is stored. See [Requests](#requests). |
+=======
+>>>>>>> origin/master
 | `--no-format`     |       | false   | Disable output formatting (= `--format=raw`). |
 | `--format <mode>` |       | `auto`  | `raw` / `auto` / `always`. |
 | `--as <sink>`     |       |         | Force a `<fields>` representation: `table|list|lines|raw|json|markdown|csv|timeline`. |
