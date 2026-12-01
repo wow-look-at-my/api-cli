@@ -60,6 +60,9 @@ func (e *untilExhausted) Error() string { return e.msg }
 // A failed run comes back as a *callFailure. The error return is for a config
 // problem and for an exhausted poll.
 func (r *stepRunner) action() (runBody, *callFailure, error) {
+	if r.step.While != "" {
+		return r.pages()
+	}
 	if r.step.Until == "" {
 		stepWatch.update(r.progress(0, 0, 0, nil))
 		return r.tryOnce(0, 0, nil)

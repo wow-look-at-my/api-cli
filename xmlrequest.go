@@ -37,7 +37,7 @@ func parseAllowStatus(raw string) ([]int, error) {
 }
 
 func buildRequest(n *xnode) (*Request, error) {
-	if err := checkAttrs(n, "method", "transport", "allow-status"); err != nil {
+	if err := checkAttrs(n, "method", "transport", "allow-status", "cache"); err != nil {
 		return nil, err
 	}
 	allowed, err := parseAllowStatus(n.Attr("allow-status"))
@@ -48,6 +48,7 @@ func buildRequest(n *xnode) (*Request, error) {
 		Method:      strings.TrimSpace(n.Attr("method")),
 		Transport:   strings.TrimSpace(n.Attr("transport")),
 		AllowStatus: allowed,
+		Cache:       strings.TrimSpace(n.Attr("cache")),
 	}
 	if req.Method == "" {
 		req.Method = "GET"

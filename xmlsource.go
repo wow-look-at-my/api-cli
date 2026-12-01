@@ -572,18 +572,18 @@ func buildFlag(n *xnode) (Flag, error) {
 }
 
 func buildStep(n *xnode) (Step, error) {
-	n, err := liftTemplates(n, "when", "over", "until")
+	n, err := liftTemplates(n, "when", "over", "until", "while")
 	if err != nil {
 		return Step{}, err
 	}
-	if err := checkAttrs(n, "name", "when", "over", "until", "interval", "attempts", "retries", "on-error"); err != nil {
+	if err := checkAttrs(n, "name", "when", "over", "until", "while", "interval", "attempts", "retries", "on-error"); err != nil {
 		return Step{}, err
 	}
 	s := Step{
-		Name:     n.Attr("name"),
-		When:     n.Attr("when"),
-		Over:     strings.TrimSpace(n.Attr("over")),
-		Until:    n.Attr("until"),
+		Name:  n.Attr("name"),
+		When:  n.Attr("when"),
+		Over:  strings.TrimSpace(n.Attr("over")),
+		Until: n.Attr("until"), While: n.Attr("while"),
 		Interval: strings.TrimSpace(n.Attr("interval")),
 		OnError:  strings.TrimSpace(n.Attr("on-error")),
 	}
