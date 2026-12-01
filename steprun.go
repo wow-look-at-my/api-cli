@@ -113,7 +113,7 @@ func (r *stepRunner) tryOnce(attempt, attempts int, last any) (runBody, *callFai
 			return runBody{}, nil, err
 		}
 		r.oc.executions++
-		if fail == nil || try >= r.step.Retries {
+		if fail == nil || fail.printed || try >= r.step.Retries {
 			return out, fail, nil
 		}
 		fail.report(r.errOut, r.where())
@@ -225,7 +225,7 @@ func (r *stepRunner) runOver(results map[string]any) (bool, error) {
 			}
 		}
 
-		if step.OnError != "skip" {
+		if step.OnError != "skip" || (fail != nil && fail.printed) {
 			if err != nil {
 				return false, err
 			}

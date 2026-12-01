@@ -132,7 +132,7 @@ The program gets the fully rendered request on top of the leaf's usual context. 
 
 - **The body goes to the program's stdin** unless the transport declares its own `<stdin>`. Stdin is explicit either way. A transport never inherits your terminal, so a program that reads stdin cannot hang and wait for one.
 - **A non-zero exit fails the request**, as a 4xx from the built-in client does. The program's stderr passes through untouched. The error also shows the start of its stdout, because that is frequently the error page.
-- **Which transport runs**: the request's `transport=` attribute, then the registry's `default="true"` entry, then the built-in client. There is no override at run time. How a request reaches its endpoint is a property of that endpoint, not a user preference. The name `http` belongs to the built-in client, so `transport="http"` on one request opts that request out of a default transport. That is the public endpoint in an otherwise internal API.
+- **Which transport runs**: the request's `transport=` attribute, then the registry's `default="true"` entry, then the built-in client. There is no override at run time. How a request reaches its endpoint is a property of that endpoint, not a user preference. The name `http` belongs to the built-in client, so `transport="http"` on one request opts that request out of a default transport. That is the public endpoint in an otherwise internal API. The attribute belongs to the `<request>`, not to the `<run>` around it: `<run><request transport="http">...</request></run>`.
 - `<cwd>` sets the program's working directory. A transport's `<run>` must be a command. It is the thing that performs a request. It cannot be one.
 
 To build repeated flags, assemble a list and `spread` it.
@@ -465,6 +465,7 @@ An attribute value is always raw, a template or a context path. A Go template ne
 | `--yes`           | `-y`  | false   | Skip `confirm` prompts. |
 | `--verbose`       |       | false   | Show executed commands/requests, exit codes, conditions on stderr. |
 | `--debug`         |       | false   | Full execution detail (implies `--verbose`). The data context shows `.env` names only, and hides an arg, flag or var whose name looks secret. |
+| `--print-request` |       | false   | Print the first request the run reaches and send nothing: the method and URL, the headers, then the body. A header value prints as it renders, a token included. The run stops there with exit 0, because a later request reads the answer to this one. |
 | `--no-format`     |       | false   | Disable output formatting (= `--format=raw`). |
 | `--format <mode>` |       | `auto`  | `raw` / `auto` / `always`. |
 | `--as <sink>`     |       |         | Force a `<fields>` representation: `table|list|lines|raw|json|markdown|csv|timeline`. |
@@ -496,7 +497,9 @@ The `docs` subcommand prints the embedded documentation. It works with no config
 
 | Command               | Output |
 |-----------------------|--------|
-| `api-cli docs`        | Full README (this file). |
+| `api-cli docs`        | Every page at once: this file, then each page under `docs/`. |
+| `api-cli docs readme` | This file alone. |
+| `api-cli docs <page>` | One page under `docs/`, named by its file name: `api-cli docs requests` prints `docs/requests.md`. `api-cli docs --help` lists the pages. |
 | `api-cli docs schema` | The XSD schema for config files. |
 | `api-cli docs example`| The reference config (`api.example.xml`). |
 

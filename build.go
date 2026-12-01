@@ -170,6 +170,7 @@ func buildCommand(node Command, inheritedVars map[string]any, inheritedPre []str
 //	and --quiet is not set, print the execution count to stderr.
 func runLeaf(c *cobra.Command, node Command, args []string, vars map[string]any, cmdTmpl *Cmd, request *Request, cwdTmpl, stdinTmpl, confirmTmpl, watch string, formatRef *FormatRef, formats map[string]*Format) error {
 	verboseMode, _ = c.Root().PersistentFlags().GetBool("verbose")
+	printRequestMode, _ = c.Root().PersistentFlags().GetBool("print-request")
 	dbg, _ := c.Root().PersistentFlags().GetBool("debug")
 	if dbg {
 		debugMode = true

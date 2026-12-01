@@ -37,7 +37,7 @@ type servedResult struct {
 }
 
 // serverOnlyFlags are the global flags a client may not send. --config swaps the contract. --var sets the server's environment.
-var serverOnlyFlags = set.Of("config", "var", "debug", "verbose")
+var serverOnlyFlags = set.Of("config", "var", "debug", "verbose", "print-request")
 
 // maxRequestBytes bounds the first line of a client.
 const maxRequestBytes = 1 << 20

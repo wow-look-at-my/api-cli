@@ -78,6 +78,14 @@ error: step "jobs" [7/20] JOB-7: transport "corp" exited 1
 
 `over=` walks a list the context holds: a step result, a `<var>`, or a `variadic` arg, whose Go slice needs no JSON detour. It also takes a template that renders a JSON list, for a list the context does not hold in that shape. See [`over=` on a download](#downloads) for the `collect` helper that flattens a fan-out result.
 
+The template form is also how a step batches. Some endpoints cap the ids one call can name. `chunk` cuts the list into groups of that size. The step then makes one call per group, with the group at `.item`.
+
+```xml
+<step name="threads" over="{{ chunk 50 .arg.ids | toJson }}">
+	<run><request><url><value name="var.api"/>/threads?ids=<value expr="{{ join &quot;,&quot; .item }}"/></url></request></run>
+</step>
+```
+
 ## Waiting for a job: `<step until=>`
 
 An API that answers `status: pending` needs a poll, not a call. A step with `until=` repeats its own run until that predicate holds. An async listing therefore needs no shell loop around the program.
