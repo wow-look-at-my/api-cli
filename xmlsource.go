@@ -18,6 +18,9 @@ func parseConfigXML(src []byte) (*Config, error) {
 	if root.Name() != "config" {
 		return nil, fmt.Errorf("root element must be <config>, got <%s>", root.Name())
 	}
+	if err := checkStrayText(root); err != nil {
+		return nil, err
+	}
 	return buildConfig(root)
 }
 

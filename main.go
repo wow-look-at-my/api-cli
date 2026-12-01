@@ -90,6 +90,9 @@ func run(argv []string, errOut io.Writer) int {
 	if err := root.Execute(); err != nil {
 		return 1
 	}
+	if exitCode == printedExitCode {
+		return 0
+	}
 	return exitCode
 }
 
@@ -129,6 +132,7 @@ func newRoot(cfg *Config) *cobra.Command {
 	root.PersistentFlags().BoolP("yes", "y", false, "Skip confirmation prompts.")
 	root.PersistentFlags().Bool("verbose", false, "Show commands being executed, exit codes, and condition results on stderr.")
 	root.PersistentFlags().Bool("debug", false, "Show full execution details on stderr (implies --verbose).")
+	root.PersistentFlags().Bool("print-request", false, "Print the first request the run reaches (method, URL, headers, body) and send nothing.")
 	root.PersistentFlags().Bool("no-format", false, "Disable output formatting (synonym for --format=raw).")
 	root.PersistentFlags().String("format", "auto", "Output formatting mode: raw|auto|always.")
 	root.PersistentFlags().String("view", "", "Select a named view from the active format (overrides selectors).")

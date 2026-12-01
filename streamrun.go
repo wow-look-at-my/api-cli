@@ -38,6 +38,10 @@ func openStreamSource(cmdTmpl *Cmd, request *Request, cwd, stdin string, data ma
 		if err != nil {
 			return nil, err
 		}
+		if printRequestMode {
+			printRequest(prepared, carrierName(nil), errOut)
+			return nil, &streamExit{code: printedExitCode}
+		}
 		body, code := doHTTPStream(prepared, errOut)
 		if code != 0 {
 			return nil, &streamExit{code: code}

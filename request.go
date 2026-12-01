@@ -99,6 +99,8 @@ type callFailure struct {
 	detail string
 	// quiet marks a command's own non-zero exit.
 	quiet bool
+	// printed marks a request that --print-request showed and did not send.
+	printed bool
 }
 
 func (f *callFailure) Error() string { return f.msg }
@@ -106,6 +108,9 @@ func (f *callFailure) Error() string { return f.msg }
 // report writes the failure as an error line. A non-empty where names the step
 // and element it belongs to.
 func (f *callFailure) report(w io.Writer, where string) {
+	if f.printed {
+		return
+	}
 	if where != "" {
 		fmt.Fprintf(w, "error: %s: %s\n", where, f.msg)
 	} else {
@@ -131,6 +136,11 @@ func performRequest(req *Request, data map[string]any, errOut io.Writer) (runBod
 	transport, err := resolveTransport(req)
 	if err != nil {
 		return runBody{}, failed("%v", err)
+	}
+
+	if printRequestMode {
+		printRequest(prepared, carrierName(transport), errOut)
+		return runBody{}, requestPrinted()
 	}
 
 	body := runBody{format: declaredFormat(req.Decode)}
@@ -441,7 +451,7 @@ func runJQ(program string, input any) (string, error) {
 			if _, halt := e.(*gojq.HaltError); halt {
 				break
 			}
-			return "", fmt.Errorf("jq: %w", e)
+			return "", fmt.Errorf("jq: %w, in the program %s", e, bodyExcerpt([]byte(program)))
 		}
 		results = append(results, v)
 	}

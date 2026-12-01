@@ -6,6 +6,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"path"
 	"sort"
 	"strings"
 
@@ -41,6 +42,47 @@ func joinDocs(readme string, pages fs.FS) string {
 	return b.String()
 }
 
+// docTopic is one page under docs/. Its name is the file name without the extension.
+type docTopic struct {
+	name, title, body string
+}
+
+// docTopics lists the pages under docs/ in name order. A title is the first heading of its page.
+func docTopics(pages fs.FS) []docTopic {
+	names, err := fs.Glob(pages, "docs/*.md")
+	if err != nil {
+		panic(err)
+	}
+	sort.Strings(names)
+	var out []docTopic
+	for _, name := range names {
+		body, err := fs.ReadFile(pages, name)
+		if err != nil {
+			panic(err)
+		}
+		heading, _, _ := strings.Cut(string(body), "\n")
+		out = append(out, docTopic{
+			name:  strings.TrimSuffix(path.Base(name), ".md"),
+			title: strings.TrimSpace(strings.TrimLeft(heading, "#")),
+			body:  string(body),
+		})
+	}
+	return out
+}
+
+func pageCommand(name, title, body string) *cobra.Command {
+	return &cobra.Command{
+		Use:          name,
+		Short:        title,
+		SilenceUsage: true,
+		Args:         cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			fmt.Fprint(execStdout, body)
+			return nil
+		},
+	}
+}
+
 // The grammar comes from the specification module.
 var schemaDoc = spec.Schema
 
@@ -51,11 +93,18 @@ func docsCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:          "docs",
 		Short:        "Print embedded documentation",
+		Long:         "Print the embedded documentation: every page at once, or the one page a subcommand names.",
 		SilenceUsage: true,
+		Args:         cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fmt.Fprint(execStdout, readmeDoc)
 			return nil
 		},
+	}
+
+	cmd.AddCommand(pageCommand("readme", "The overview (README.md)", readmeText))
+	for _, page := range docTopics(docPages) {
+		cmd.AddCommand(pageCommand(page.name, page.title, page.body))
 	}
 
 	cmd.AddCommand(&cobra.Command{

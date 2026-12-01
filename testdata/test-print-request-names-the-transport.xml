@@ -1,0 +1,4 @@
+<config name="t">
+		<transports><transport name="corp" default="true"><run><argv>false</argv></run></transport></transports>
+		<command name="get"><run><request><url>http://internal.example/x</url></request></run></command>
+	</config>
