@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/wow-look-at-my/go-containers/set"
 )
 
 func runDocs(t *testing.T, args ...string) (string, error) {
@@ -70,13 +71,13 @@ func TestDocsCommand_TopicNamesAreUnique(t *testing.T) {
 
 // Every docs/NAME.md the README points at must answer to `docs NAME`.
 func TestDocsCommand_ReadmeLinksNameTopics(t *testing.T) {
-	names := map[string]bool{}
+	names := set.New[string]()
 	for _, topic := range docTopics(docPages) {
-		names[topic.name] = true
+		names.Add(topic.name)
 	}
 	links := regexp.MustCompile(`\]\(docs/([a-z0-9-]+)\.md\)`).FindAllStringSubmatch(readmeText, -1)
 	require.NotEmpty(t, links)
 	for _, link := range links {
-		assert.True(t, names[link[1]], "README links docs/%s.md, which `docs %s` does not print", link[1], link[1])
+		assert.True(t, names.Contains(link[1]), "README links docs/%s.md, which `docs %s` does not print", link[1], link[1])
 	}
 }
