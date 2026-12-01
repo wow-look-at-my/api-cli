@@ -580,10 +580,10 @@ func buildStep(n *xnode) (Step, error) {
 		return Step{}, err
 	}
 	s := Step{
-		Name:     n.Attr("name"),
-		When:     n.Attr("when"),
-		Over:     strings.TrimSpace(n.Attr("over")),
-		Until:    n.Attr("until"), While: n.Attr("while"),
+		Name:  n.Attr("name"),
+		When:  n.Attr("when"),
+		Over:  strings.TrimSpace(n.Attr("over")),
+		Until: n.Attr("until"), While: n.Attr("while"),
 		Interval: strings.TrimSpace(n.Attr("interval")),
 		OnError:  strings.TrimSpace(n.Attr("on-error")),
 	}

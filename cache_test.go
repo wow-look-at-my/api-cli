@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -41,7 +42,7 @@ func versionServer(t *testing.T, hits *atomic.Int32) *httptest.Server {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		n := hits.Add(1)
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"call":` + string(rune('0'+n)) + `,"token":"` + r.Header.Get("Authorization") + `"}`))
+		_ = json.NewEncoder(w).Encode(map[string]any{"call": n, "token": r.Header.Get("Authorization")})
 	}))
 	t.Cleanup(srv.Close)
 	swapHTTPClient(t, srv)
