@@ -1,7 +1,5 @@
 package main
 
-import _ "embed"
-
 import (
 	"fmt"
 	"net/http"
@@ -50,6 +48,13 @@ func pagedConfig(url, stepAttrs string) string {
 	</command></config>`
 }
 
+// numberedConfig pages by number, and writes while= in its element form.
+func numberedConfig(url string) string {
+	step := `<step name="pages"><while>{{ .more }}</while><run><request><url>` + url + `/events?page=<value name="page"/></url></request></run></step>`
+	return `<config name="t"><command name="all"><steps>` + step + `</steps>` +
+		`<run>echo <value expr="{{ toJson (collect &quot;items&quot; .result.pages) }}"/></run></command></config>`
+}
+
 func TestPages_FollowsTheCursorToTheLastPage(t *testing.T) {
 	var cursors []string
 	srv := cursorServer(t, &cursors)
@@ -64,10 +69,7 @@ func TestPages_FollowsTheCursorToTheLastPage(t *testing.T) {
 func TestPages_ElementFormOfWhile(t *testing.T) {
 	var cursors []string
 	srv := cursorServer(t, &cursors)
-	config := testPages_ElementFormOfWhileXml + srv.URL + `/events?page=<value name="page"/></url></request></run>
-		</step></steps>
-		<run>echo <value expr="{{ toJson (collect &quot;items&quot; .result.pages) }}"/></run>
-	</command></config>`
+	config := numberedConfig(srv.URL)
 
 	code, out, errOut := runConfig(t, config, "--quiet", "all")
 
@@ -118,6 +120,3 @@ func TestPages_AttemptsAloneStillNeedsAPredicate(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "they need until= or while=")
 }
-
-//go:embed testdata/test-pages-element-form-of-while.xml
-var testPages_ElementFormOfWhileXml string
