@@ -1,5 +1,7 @@
 package main
 
+import _ "embed"
+
 import (
 	"fmt"
 	"net/http"
@@ -62,10 +64,7 @@ func TestPages_FollowsTheCursorToTheLastPage(t *testing.T) {
 func TestPages_ElementFormOfWhile(t *testing.T) {
 	var cursors []string
 	srv := cursorServer(t, &cursors)
-	config := `<config name="t"><command name="all">
-		<steps><step name="pages">
-			<while>{{ .more }}</while>
-			<run><request><url>` + srv.URL + `/events?page=<value name="page"/></url></request></run>
+	config := testPages_ElementFormOfWhileXml + srv.URL + `/events?page=<value name="page"/></url></request></run>
 		</step></steps>
 		<run>echo <value expr="{{ toJson (collect &quot;items&quot; .result.pages) }}"/></run>
 	</command></config>`
@@ -119,3 +118,6 @@ func TestPages_AttemptsAloneStillNeedsAPredicate(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "they need until= or while=")
 }
+
+//go:embed testdata/test-pages-element-form-of-while.xml
+var testPages_ElementFormOfWhileXml string
