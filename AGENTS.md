@@ -73,10 +73,7 @@ Do not add a new third-party dependency without a clear cause.
 | `mcp.go` / `mcp_exec.go`        | MCP server: one tool per leaf. Threads run (`*Cmd`/`*Request`) + format inheritance; `mcpExecLeaf` runs the leaf and applies `<fields>` (like `--format=always`: `.tty` true, width 80) or a legacy format. |
 | `cors.go` / `debug.go` / `docs.go` | CORS middleware for MCP HTTP/SSE; verbose/debug logging, with `debugContext` hiding `.env` values and secret-named inputs; the `docs` subcommand. `docTopics` makes one subcommand per page under `docs/`, so a new page needs no registration. |
 | `straytext.go`                  | `checkStrayText`: text inside an element that holds child elements only is a load error. `elementOnly` restates the grammar, and a test derives it from `spec.Schema`. |
-<<<<<<< HEAD
 | `pages.go` / `cache.go`         | `<step while=>`, the paged step, and `<request cache=>`, the stored response body. See rules 41 and 42. |
-=======
->>>>>>> origin/master
 | `printrequest.go`               | `--print-request`: `performRequest` prints the rendered request and returns a `callFailure` marked `printed`. See rule 40. |
 | `api.example.xml`              | Reference config (jsonplaceholder); loaded by `TestExampleConfigsLoad`. Exercises the grammar end to end, including a non-default `curl` transport, a request-step chain (`posts by-user`), and a step-to-queue download hand-off (`archive`). |
 | `samples/github/github.xml`     | Read-only GitHub REST API wrapper in XML: first-class requests, jq noise-trimming, fields views. Used by the CI demo; loaded by `TestGithubSampleLoads`. |
@@ -135,11 +132,8 @@ The root is `<config name="..."><command>...</command></config>`. Element conten
 38. **A predicate path that leads nowhere is false.** api-dsl's `IsTruthy` reads `<no value>` as false. `evalPredicate` (`predicate.go`) reads text/template's "can't evaluate field" and "nil pointer evaluating" errors as false too. Every other render error fails the run. Route a new predicate through `evalPredicate`.
 39. **A body travels with its format.** Every producer hands back a `runBody`, and every reader calls its `decode()`. A named format fails on a body that is not in it. The sniff never fails. `decode=` rides on `*Cmd` and `*Request`, so it inherits with the run and needs no threading of its own. A new reader of a body goes through `runBody.decode`, and never `parseResult`.
 40. **`--print-request` stops a run at its first request.** `performRequest` prints the rendered request and fails the call with `printedExitCode`, which `run` reports as 0. The failure is marked `printed`, so no path reports it, retries it or skips past it. A new retry loop must check that mark. The server refuses the flag from a client, because a header can hold a credential.
-<<<<<<< HEAD
 41. **A step with `while=` pages** (`stepRunner.pages`, `pages.go`). It repeats its run while the predicate holds, with the last body at `.prev` and the call's position at `.page`, both restored afterwards. The result is the list of bodies. A step that reaches `attempts=` with pages left fails the run. `while=` and `until=` are exclusive, and `over=` composes with either.
 42. **`cache=` stores a body before it is shaped** (`cache.go`). `performRequest` reads and writes the cache around the send, so the CLI path, the step path and the MCP path share it. The key is a hash of the rendered request, headers included. The modification time of an entry is its expiry. A test that uses `cache=` points `responseCacheDir` at a temp dir.
-=======
->>>>>>> origin/master
 
 ## Adding a new field to the config
 
