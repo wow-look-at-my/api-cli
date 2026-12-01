@@ -170,6 +170,9 @@ func validateStream(st *Stream, where string, haveRun bool, request *Request, tr
 	if request.Response != nil {
 		return fmt.Errorf("%s: <stream> needs the response body as it arrives, and <response jq=> shapes a whole body at once; remove <response> from this request", where)
 	}
+	if request.Cache != "" {
+		return fmt.Errorf("%s: <stream> reads a body with no end, and cache= stores a whole body; remove cache= from this request", where)
+	}
 	if name := streamTransportName(request, transports); name != "" && name != builtinTransportName {
 		return fmt.Errorf("%s: <stream> reads the response as it arrives, and transport %q buffers the program's stdout; write transport=%q on this request, or drop <stream>", where, name, builtinTransportName)
 	}

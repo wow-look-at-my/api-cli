@@ -168,7 +168,7 @@ go1.25     Sep 2, 2026   184213
 go1.25rc1  Jun 10, 2026   12044
 ```
 
-A frame is one whole run of the leaf: the steps, the entry, the request and the formatter. Nothing is cached between frames, so a `<var>`, a step result and the response are all fresh each time. The frame keeps the real terminal size. A `<fields>` table therefore stays a table under a watch, rather than falling back to the piped representation.
+A frame is one whole run of the leaf: the steps, the entry, the request and the formatter. Nothing is kept between frames, so a `<var>`, a step result and the response are all fresh each time. A request that declares [`cache=`](docs/requests.md) is the exception: it reads its stored body until that body expires. The frame keeps the real terminal size. A `<fields>` table therefore stays a table under a watch, rather than falling back to the piped representation.
 
 The output of the leaf and its diagnostics both land in the frame. A failed run reports the failure in place. The watch then continues. Ctrl-C ends the watch, leaves the last frame on screen and exits 130. A frame taller than the terminal is clipped. The last row then says how many lines it dropped.
 
@@ -466,6 +466,7 @@ An attribute value is always raw, a template or a context path. A Go template ne
 | `--verbose`       |       | false   | Show executed commands/requests, exit codes, conditions on stderr. |
 | `--debug`         |       | false   | Full execution detail (implies `--verbose`). The data context shows `.env` names only, and hides an arg, flag or var whose name looks secret. |
 | `--print-request` |       | false   | Print the first request the run reaches and send nothing: the method and URL, the headers, then the body. A header value prints as it renders, a token included. The run stops there with exit 0, because a later request reads the answer to this one. |
+| `--no-cache`      |       | false   | Send every request, and skip the body a `<request cache=>` stored. The fresh answer is stored. See [Requests](#requests). |
 | `--no-format`     |       | false   | Disable output formatting (= `--format=raw`). |
 | `--format <mode>` |       | `auto`  | `raw` / `auto` / `always`. |
 | `--as <sink>`     |       |         | Force a `<fields>` representation: `table|list|lines|raw|json|markdown|csv|timeline`. |

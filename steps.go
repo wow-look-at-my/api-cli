@@ -137,9 +137,12 @@ func pollInterval(s Step) (time.Duration, error) {
 // validatePoll checks a step's polling attributes at load time, so a bad
 // duration is a config error rather than a surprise on the earliest poll.
 func validatePoll(s Step, where string) error {
-	if s.Until == "" {
+	if s.Until != "" && s.While != "" {
+		return fmt.Errorf("%s: until= polls one answer and while= collects pages, so a step takes one of them", where)
+	}
+	if s.Until == "" && s.While == "" {
 		if s.Interval != "" || s.Attempts != 0 {
-			return fmt.Errorf("%s: interval= and attempts= describe a poll, so they need until=", where)
+			return fmt.Errorf("%s: interval= and attempts= describe a poll or a paged step, so they need until= or while=", where)
 		}
 		return nil
 	}

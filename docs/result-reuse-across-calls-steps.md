@@ -103,6 +103,31 @@ An API that answers `status: pending` needs a poll, not a call. A step with `unt
 - **A non-zero exit ends the poll at once**, after the step's `retries=`. A job that reports a failure answered, and asking again cannot change it.
 - **`over=` and `until=` compose.** A repeated step polls each element in turn, which is how one invocation lists N items whose listings are all jobs.
 
+## Every page: `<step while=>`
+
+A list endpoint hands back one page and a way to ask for the next. A step with `while=` makes that call again for as long as the predicate holds. Its result is the list of every body, in call order.
+
+```xml
+<step name="pages" while="{{ .next_cursor }}">
+	<run>
+		<request>
+			<url><value name="var.api"/>/issues</url>
+			<query>
+				<if test="prev.next_cursor"><param name="cursor"><value name="prev.next_cursor"/></param></if>
+			</query>
+		</request>
+	</run>
+</step>
+```
+
+- **Each call reads the body before it at `.prev`.** The first call reads an empty `.prev`, so an `<if test=>` on a cursor sends no cursor there.
+- **`.page` is the position of the call**, and it starts at zero. An API that counts pages takes `?page={{ add .page 1 }}`.
+- **The predicate sees the last response**, exactly as `until=` does. The step stops at the first body for which it does not hold.
+- **`.result.<name>` is a list of bodies, not of records.** `collect` gathers one path out of every body: `{{ toJson (collect "items" .result.pages) }}` is every record in one list.
+- **`attempts=` is the most calls the step makes.** The default is a thousand. A step that still has pages left at the limit fails the run, because a list that stops early reads as a whole one.
+- **`interval=` is the wait between calls.** A paged step waits for none by default. `retries=` reruns one failed call, and `over=` pages once per element.
+- **A step takes `while=` or `until=`, not both.** A cursor that travels in a response header is out of reach, because a step reads the body alone.
+
 ## Retrying a step: `retries=` and `on-error=`
 
 A flaky endpoint needs a second try, not a shell loop. `retries="N"` runs a failed step again, up to N more times, before the failure counts.

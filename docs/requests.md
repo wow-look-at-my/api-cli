@@ -22,6 +22,7 @@ Templates build the whole `<request>`, and the Go HTTP client performs it. There
 | `<query><param name="k">v</param></query>` | Explicit params. Empty values are dropped. An enclosing `<if test=>` gates the params it wraps. |
 | `<header name="H">v</header>` | A header (value is a template). An enclosing `<if test=>` gates the headers it wraps. |
 | `<body>` | Request body (template); omit for no body. |
+| `cache=` | How long a stored answer stands in for a send: `5m`, `1h`, or seconds. See the end of this page. |
 | `<response jq="program"/>` | Shape the decoded body with a jq program. See below. A `<response/>` with no `jq=` pretty-prints a JSON body instead. Leave `<response>` out to return the raw body verbatim (diffs, READMEs, ...). |
 
 `jq=` is a template, like `<url>` and `<body>`. What you write selects one of three forms.
@@ -69,3 +70,16 @@ A status of 400 or more prints the body to stderr and exits non-zero, like `curl
 ```
 
 Take one lookup that may miss, followed by a second lookup on the same id. The list accepts `404` or `404,410`, and every entry must be in the 400 to 599 range. It needs the built-in client, because a `<transport>` program reports an exit code rather than a status. A request that asks for both fails and says so.
+
+`cache=` keeps the answer to a request, so the next run within that time sends nothing. Use it for a large body that changes slowly and that several commands read.
+
+```xml
+<run><request cache="5m"><url><value name="var.api"/>/updates</url><response jq="var.filter"/></request></run>
+```
+
+- **The rendered request is the key**: the transport, the method, the URL, the headers and the body. Commands that render the same request share one stored body. A different token reads a different one.
+- **The body is stored before `<response jq=>` shapes it.** commands can therefore shape one stored body in multiple ways.
+- **Only a successful answer is stored.** A request cannot take `cache=` together with `allow-status=`, or under a `<stream>`.
+- **`--no-cache` sends the request anyway**, and stores the fresh answer. `--verbose` says when the cache answered.
+- **The bodies sit in the user cache directory**, under `api-cli/responses`, in files that only the user can read. A body past its time is removed on the next store.
+- The value is a duration or a number of seconds.

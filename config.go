@@ -153,7 +153,9 @@ type Step struct {
 	// Over repeats the step a single time per element of a list an earlier result holds.
 	Over string `json:"over,omitempty"`
 	// Until makes the step poll: it repeats its own run until this predicate renders truthy.
-	Until    string `json:"until,omitempty"`
+	Until string `json:"until,omitempty"`
+	// While makes the step page: it repeats its own run while this predicate renders truthy.
+	While    string `json:"while,omitempty"`
 	Interval string `json:"interval,omitempty"`
 	Attempts int    `json:"attempts,omitempty"`
 	// Retries runs a failed run again this many times before it counts.
@@ -268,6 +270,8 @@ type Request struct {
 
 	// AllowStatus lists the 4xx/5xx statuses that are an answer rather than a failure ("404" on a lookup that may miss).
 	AllowStatus []int `json:"allowStatus,omitempty"`
+	// Cache is how long a stored body answers this request in place of a send.
+	Cache string `json:"cache,omitempty"`
 }
 
 // Transport is a user-supplied program that performs requests in place of the
@@ -437,6 +441,9 @@ func validateRequest(r *Request, where string, transports map[string]*Transport)
 	}
 	if strings.TrimSpace(r.URL) == "" {
 		return fmt.Errorf("%s: <request> requires a <url>", where)
+	}
+	if err := validateCache(r, where); err != nil {
+		return err
 	}
 	name := strings.TrimSpace(r.Transport)
 	if name == "" || name == builtinTransportName {

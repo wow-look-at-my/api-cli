@@ -144,6 +144,17 @@ func performRequest(req *Request, data map[string]any, errOut io.Writer) (runBod
 	}
 
 	body := runBody{format: declaredFormat(req.Decode)}
+	key, ttl := "", cacheTTL(req)
+	if ttl > 0 {
+		key = cacheKey(carrierName(transport), prepared)
+		if stored, ok := readCache(key); ok && !noCacheMode {
+			logVerbose("request: %s %s answered from the cache", prepared.Method, prepared.URL)
+			if body.format != "" {
+				stored.format = body.format
+			}
+			return shapeResponse(req, stored, data)
+		}
+	}
 	var fail *callFailure
 	if transport != nil {
 		// A transport program reports an exit code, and the status it saw is not
@@ -166,7 +177,14 @@ func performRequest(req *Request, data map[string]any, errOut io.Writer) (runBod
 	if fail != nil {
 		return runBody{}, fail
 	}
+	if key != "" {
+		storeResponse(key, body, ttl, errOut)
+	}
+	return shapeResponse(req, body, data)
+}
 
+// shapeResponse applies the request's <response jq=> to a body, fresh or stored.
+func shapeResponse(req *Request, body runBody, data map[string]any) (runBody, *callFailure) {
 	if req.Response == nil {
 		return body, nil
 	}
