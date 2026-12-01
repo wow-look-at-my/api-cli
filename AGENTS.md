@@ -71,7 +71,9 @@ Do not add a new third-party dependency without a clear cause.
 | `keyring.go`                    | The `keyring` template function. |
 | `mcpstdio.go`                    | MCP over stdio: `stdioTransport` wires stdin and stdout to one ledger of open request ids, so stdin's EOF waits for the answers in flight. See rule 31. |
 | `mcp.go` / `mcp_exec.go`        | MCP server: one tool per leaf. Threads run (`*Cmd`/`*Request`) + format inheritance; `mcpExecLeaf` runs the leaf and applies `<fields>` (like `--format=always`: `.tty` true, width 80) or a legacy format. |
-| `cors.go` / `debug.go` / `docs.go` | CORS middleware for MCP HTTP/SSE; verbose/debug logging, with `debugContext` hiding `.env` values and secret-named inputs; the `docs` subcommand (embeds `README.md` and `api.example.xml`, and prints the grammar from `spec.Schema`). |
+| `cors.go` / `debug.go` / `docs.go` | CORS middleware for MCP HTTP/SSE; verbose/debug logging, with `debugContext` hiding `.env` values and secret-named inputs; the `docs` subcommand. `docTopics` makes one subcommand per page under `docs/`, so a new page needs no registration. |
+| `straytext.go`                  | `checkStrayText`: text inside an element that holds child elements only is a load error. `elementOnly` restates the grammar, and a test derives it from `spec.Schema`. |
+| `printrequest.go`               | `--print-request`: `performRequest` prints the rendered request and returns a `callFailure` marked `printed`. See rule 40. |
 | `api.example.xml`              | Reference config (jsonplaceholder); loaded by `TestExampleConfigsLoad`. Exercises the grammar end to end, including a non-default `curl` transport, a request-step chain (`posts by-user`), and a step-to-queue download hand-off (`archive`). |
 | `samples/github/github.xml`     | Read-only GitHub REST API wrapper in XML: first-class requests, jq noise-trimming, fields views. Used by the CI demo; loaded by `TestGithubSampleLoads`. |
 | `*_test.go`                     | Unit + integration tests. `integration_test.go` has `execCmd`/`execCmdFull`; `request_test.go`/`request_integration_test.go` use httptest via `swapHTTPClient`. |
@@ -128,6 +130,7 @@ The root is `<config name="..."><command>...</command></config>`. Element conten
 37. **The browser infers first, and `<tui>` corrects it** (`browsedata.go`, `browselink.go`). Every hint has an inferred default: columns, the record list, the links. A link that `<tui>` declares always shows. An inferred link needs at least one input from the record and no required input left empty.
 38. **A predicate path that leads nowhere is false.** api-dsl's `IsTruthy` reads `<no value>` as false. `evalPredicate` (`predicate.go`) reads text/template's "can't evaluate field" and "nil pointer evaluating" errors as false too. Every other render error fails the run. Route a new predicate through `evalPredicate`.
 39. **A body travels with its format.** Every producer hands back a `runBody`, and every reader calls its `decode()`. A named format fails on a body that is not in it. The sniff never fails. `decode=` rides on `*Cmd` and `*Request`, so it inherits with the run and needs no threading of its own. A new reader of a body goes through `runBody.decode`, and never `parseResult`.
+40. **`--print-request` stops a run at its first request.** `performRequest` prints the rendered request and fails the call with `printedExitCode`, which `run` reports as 0. The failure is marked `printed`, so no path reports it, retries it or skips past it. A new retry loop must check that mark. The server refuses the flag from a client, because a header can hold a credential.
 
 ## Adding a new field to the config
 

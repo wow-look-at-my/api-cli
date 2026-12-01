@@ -10,7 +10,11 @@ import (
 )
 
 // elementOnly names the elements whose content is child elements and nothing else.
-var elementOnly = set.Of("placeholder")
+var elementOnly = set.Of(
+	"arg", "command", "config", "download", "downloads", "else", "fields", "flag", "format",
+	"formats", "input", "join", "link", "mock", "preconditions", "query", "request", "response",
+	"step", "steps", "tml", "transport", "transports", "tui", "value", "vars", "with",
+)
 
 // strayTextExcerptLen caps how much stray text an error quotes.
 const strayTextExcerptLen = 60
