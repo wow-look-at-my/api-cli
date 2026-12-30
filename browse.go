@@ -325,7 +325,7 @@ func browseExecLive(ctx context.Context, live io.Writer, cfg *Config, argv []str
 		execStdin, ttyOverride, exitCode, bodyTap, runCtx = prevIn, prevTTY, prevCode, prevTap, prevCtx
 	}()
 
-	root := newRoot(cfg)
+	root := newRoot(cfg, argv...)
 	root.SetArgs(append([]string{"--yes", "--watch=off", "--no-tui"}, argv...))
 	root.SetOut(buf)
 	root.SetErr(buf)

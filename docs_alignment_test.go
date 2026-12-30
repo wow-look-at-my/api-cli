@@ -21,9 +21,9 @@ import (
 
 func readmeSection(t *testing.T, heading string) string {
 	t.Helper()
-	i := strings.Index(readmeDoc, heading+"\n")
+	i := strings.Index(readmeDoc(), heading+"\n")
 	require.GreaterOrEqual(t, i, 0, "README has no %q section", heading)
-	body := readmeDoc[i+len(heading):]
+	body := readmeDoc()[i+len(heading):]
 	if j := strings.Index(body, "\n## "); j >= 0 {
 		body = body[:j]
 	}
@@ -34,7 +34,7 @@ func readmeSection(t *testing.T, heading string) string {
 func readmeLine(t *testing.T, marker string) string {
 	t.Helper()
 	var found []string
-	for _, line := range strings.Split(readmeDoc, "\n") {
+	for _, line := range strings.Split(readmeDoc(), "\n") {
 		if strings.Contains(line, marker) {
 			found = append(found, line)
 		}
@@ -112,7 +112,7 @@ func TestDocs_DeclaredTypesAreDocumented(t *testing.T) {
 			assert.Contains(t, flags, typ, "the <flag> line omits the %q type", typ)
 		}
 	}
-	assert.Contains(t, readmeDoc, `input="json"`, "the legacy format example lost its input=")
+	assert.Contains(t, readmeDoc(), `input="json"`, "the legacy format example lost its input=")
 	// The prose checker deletes a prose list of the readers, so every accepted
 	// one is held to the loader instead.
 	for _, in := range validFormatInputs.Values() {

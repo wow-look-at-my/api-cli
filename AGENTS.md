@@ -72,7 +72,7 @@ Do not add a new third-party dependency without a clear cause.
 | `keyring.go`                    | The `keyring` template function. |
 | `mcpstdio.go`                    | MCP over stdio: `stdioTransport` wires stdin and stdout to one ledger of open request ids, so stdin's EOF waits for the answers in flight. See rule 31. |
 | `mcp.go` / `mcp_exec.go`        | MCP server: one tool per leaf. Threads run (`*Cmd`/`*Request`) + format inheritance; `mcpExecLeaf` runs the leaf and applies `<fields>` (like `--format=always`: `.tty` true, width 80) or a legacy format. |
-| `cors.go` / `debug.go` / `docs.go` | CORS middleware for MCP HTTP/SSE; verbose/debug logging, with `debugContext` hiding `.env` values and secret-named inputs; the `docs` subcommand. `docTopics` makes one subcommand per page under `docs/`, so a new page needs no registration. |
+| `cors.go` / `debug.go` / `docs.go` | CORS middleware for MCP HTTP/SSE; verbose/debug logging, with `debugContext` hiding `.env` values and secret-named inputs; the `docs` subcommand. `docTopics` makes one subcommand per page under `docs/`, so a new page needs no registration. The pages load only when the command line names `docs`. |
 | `straytext.go`                  | `checkStrayText`: text inside an element that holds child elements only is a load error. `elementOnly` restates the grammar, and a test derives it from `spec.Schema`. |
 | `pages.go` / `cache.go`         | `<step while=>`, the paged step, and `<request cache=>`, the stored response body. See rules 41 and 42. |
 | `printrequest.go`               | `--print-request`: `performRequest` prints the rendered request and returns a `callFailure` marked `printed`. See rule 40. |
