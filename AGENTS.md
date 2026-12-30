@@ -31,6 +31,7 @@ Do not add a new third-party dependency without a clear cause.
 | File                            | Role                                                        |
 |---------------------------------|-------------------------------------------------------------|
 | `main.go`                       | Entrypoint, root cobra command, persistent flags, config loading. `preparseGlobalFlags` extracts `--config` / `--mcp` / `--cors` before the cobra tree is built. Config discovery: `./api.xml`. |
+| `procs.go`                      | `procsFor`: the GOMAXPROCS cap that `main` sets. A new mode that serves many callers at once belongs in its exceptions. |
 | `config.go`                     | Schema structs; `Load` (bytes → `parseConfigXML` → `validate`); `validate`/`validateCommand`/`validateRequest`. |
 | `dsl.go`                        | The api-dsl boundary: `xnode` = `apidsl.Node`, plus `liftTemplates` (a builder's first call: it folds each template attribute's element form back into the attribute), and `parseDOM`/`checkAttrs`/`compileContent`/`compileTextElem`/`textOf`/`isPlaceholder`/`envMap`/`lookupPath`/`mergeVars`/`isTruthy`/`templateTruthy`. An element's name is the method `Name()`, never a field. |
 | `xmlsource.go`                  | `parseConfigXML` + config builders. `<entry>` is converted to a `json.RawMessage`. |

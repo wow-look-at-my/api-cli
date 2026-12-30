@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"runtime/debug"
 	"strings"
 
@@ -16,6 +17,7 @@ import (
 var version string
 
 func main() {
+	runtime.GOMAXPROCS(procsFor(os.Args[1:], os.Getenv("GOMAXPROCS"), runtime.GOMAXPROCS(0)))
 	os.Exit(run(os.Args[1:], os.Stderr))
 }
 
