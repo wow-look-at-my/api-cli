@@ -13,8 +13,7 @@ import (
 var varPassHook func()
 
 // mayRead reports whether a template in raw can read the context key. It errs
-// toward true. A lone dot or dollar sign hands over the whole context, so it counts as a
-// read of every key.
+// toward true.
 func mayRead(raw []byte, key string) bool {
 	if !bytes.Contains(raw, []byte("{{")) {
 		return false
@@ -53,8 +52,6 @@ func varsMayReadFlags(vars map[string]any) bool {
 // resolveContext assembles a leaf's data context from its non-flag half (base: .arg, .env, and .rest in passthrough mode), the flags this invocation supplies, and the merged vars.
 //
 // Vars resolve again, because both halves depend on each other: a templated flag default reads .var, and a var reads .flag. Pass a single runs without flags purely to feed those defaults. Pass runs again over the original templates a single time gather has produced the whole flag map, cobra's declared defaults included. Everything downstream — a URL, an entry, a jq program kept in a <var> — therefore sees this run's flags.
-//
-// Only .flag and .var differ between the contexts, so vars that read no flag keep the values of the first pass.
 func resolveContext(vars, base map[string]any, gather func(preFlag map[string]any) (map[string]any, error)) (map[string]any, error) {
 	preFlag := maps.Clone(base)
 	preFlag["flag"] = map[string]any{}
