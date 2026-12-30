@@ -9,6 +9,7 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/spf13/cobra"
 	spec "github.com/wow-look-at-my/api-cli-spec"
@@ -21,7 +22,7 @@ var readmeText string
 var docPages embed.FS
 
 // readmeDoc is the README followed by every page under docs/.
-var readmeDoc = joinDocs(readmeText, docPages)
+var readmeDoc = sync.OnceValue(func() string { return joinDocs(readmeText, docPages) })
 
 func joinDocs(readme string, pages fs.FS) string {
 	names, err := fs.Glob(pages, "docs/*.md")
@@ -89,7 +90,17 @@ var schemaDoc = spec.Schema
 //go:embed api.example.xml
 var exampleDoc string
 
+// docsCommand is `docs` with one subcommand per page.
 func docsCommand() *cobra.Command {
+	cmd := docsRoot()
+	for _, page := range docTopics(docPages) {
+		cmd.AddCommand(pageCommand(page.name, page.title, page.body))
+	}
+	return cmd
+}
+
+// docsRoot is `docs` without the pages under docs/, and it reads none of them.
+func docsRoot() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:          "docs",
 		Short:        "Print embedded documentation",
@@ -97,15 +108,12 @@ func docsCommand() *cobra.Command {
 		SilenceUsage: true,
 		Args:         cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			fmt.Fprint(execStdout, readmeDoc)
+			fmt.Fprint(execStdout, readmeDoc())
 			return nil
 		},
 	}
 
 	cmd.AddCommand(pageCommand("readme", "The overview (README.md)", readmeText))
-	for _, page := range docTopics(docPages) {
-		cmd.AddCommand(pageCommand(page.name, page.title, page.body))
-	}
 
 	cmd.AddCommand(&cobra.Command{
 		Use:          "schema",

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"runtime/debug"
 	"strings"
 
@@ -16,6 +17,7 @@ import (
 var version string
 
 func main() {
+	runtime.GOMAXPROCS(procsFor(os.Args[1:], os.Getenv("GOMAXPROCS"), runtime.GOMAXPROCS(0)))
 	os.Exit(run(os.Args[1:], os.Stderr))
 }
 
@@ -85,7 +87,7 @@ func run(argv []string, errOut io.Writer) int {
 		return runMCP(mcpTransport, cfg, corsLevel)
 	}
 
-	root := newRoot(cfg)
+	root := newRoot(cfg, argv...)
 	root.SetArgs(argv)
 	if err := root.Execute(); err != nil {
 		return 1
@@ -99,7 +101,9 @@ func run(argv []string, errOut io.Writer) int {
 // newRoot builds the root cobra.Command. When cfg is nil, the root has no
 // subcommands. It exists solely so `--help` and bare invocation can print
 // cobra's usage screen with the --config flag visible.
-func newRoot(cfg *Config) *cobra.Command {
+//
+// argv is the command line the root is for. The docs pages load only when it names docs.
+func newRoot(cfg *Config, argv ...string) *cobra.Command {
 	name := "api-cli"
 	short := "Declarative CLI. Provide a config via --config <path> or ./api.xml."
 	if cfg != nil {
@@ -156,7 +160,11 @@ func newRoot(cfg *Config) *cobra.Command {
 			return c.Help()
 		}
 	}
-	root.AddCommand(docsCommand())
+	if isDocsInvocation(argv) {
+		root.AddCommand(docsCommand())
+	} else {
+		root.AddCommand(docsRoot())
+	}
 	return root
 }
 

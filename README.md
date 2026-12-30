@@ -477,7 +477,7 @@ An attribute value is always raw, a template or a context path. A Go template ne
 | `--download-dir <path>` | | `.`     | Base directory for `<download>` destinations. |
 | `--no-tui`        |       | false   | Report download progress as plain lines instead of drawing the display. |
 
-Env vars apply, at a lower precedence than the flags. Any value of `NO_FORMAT` turns formatting off.
+Env vars apply, at a lower precedence than the flags. Any value of `NO_FORMAT` turns formatting off. `GOMAXPROCS` sets the number of CPUs a call can use at once. A call uses at most `2` by default, and an HTTP, SSE or `--server` server uses every CPU.
 
 ## CORS levels
 
